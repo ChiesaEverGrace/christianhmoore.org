@@ -1,0 +1,27 @@
+# Copies new "Manna per Oggi" devotionals from evergrace.it to this blog, every day.
+name: Sync Manna from evergrace.it
+on:
+  schedule:
+    - cron: "23 */6 * * *"   # every 6 hours
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: sync-manna
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/sync-manna.cjs
+      - name: Commit new posts
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "Manna sync"
+            git config user.email "actions@users.noreply.github.com"
+            git add -A
+            git commit -m "Sync Manna for Today from evergrace.it"
+            git push
+          fi
